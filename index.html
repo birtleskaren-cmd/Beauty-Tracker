@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaz Beauty — Client Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream:#FAF7F2;--warm-white:#FFF9F4;--blush:#E8C4B8;--rose:#C97B6B;
+    --deep:#2A1A1A;--mid:#6B4A4A;--light:#B08080;--accent:#D4956A;
+    --green:#7A9E7E;--green-light:#EAF2EB;--amber:#F0A500;--amber-light:#FFF8E7;
+    --card:#FFFBF8;--border:#EDE0D8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--deep);min-height:100vh}
+  header{background:var(--deep);color:var(--cream);padding:20px 24px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  header h1{font-family:'Playfair Display',serif;font-size:1.4rem}
+  header span{font-size:.72rem;color:var(--blush);font-weight:300;letter-spacing:.08em;text-transform:uppercase}
+  .tabs{display:flex;background:var(--deep);padding:0 24px 16px;gap:8px;overflow-x:auto}
+  .tab{padding:8px 16px;border-radius:100px;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);font-size:.8rem;font-family:'DM Sans',sans-serif;cursor:pointer;background:transparent;transition:all .2s;font-weight:500;white-space:nowrap;flex-shrink:0}
+  .tab.active{background:var(--blush);border-color:var(--blush);color:var(--deep);font-weight:600}
+  .view{display:none;padding:20px 16px 90px;max-width:640px;margin:0 auto}
+  .view.active{display:block}
+  .freedom-card{background:var(--deep);border-radius:16px;padding:22px;margin-bottom:14px}
+  .freedom-card .label{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--blush);margin-bottom:6px;font-weight:700}
+  .freedom-card .headline{font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--cream);line-height:1.2;margin-bottom:3px}
+  .freedom-card .sub{font-size:.8rem;color:rgba(250,247,242,.5)}
+  .freedom-bar-wrap{margin-top:14px;background:rgba(255,255,255,.1);border-radius:100px;height:7px;overflow:hidden}
+  .freedom-bar{height:100%;background:linear-gradient(90deg,var(--blush),var(--rose));border-radius:100px;transition:width 1s ease}
+  .freedom-note{margin-top:7px;font-size:.73rem;color:rgba(250,247,242,.45)}
+  .stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px}
+  .stat-card .s-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--light);font-weight:700;margin-bottom:5px}
+  .stat-card .s-val{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--deep);line-height:1}
+  .stat-card .s-sub{font-size:.7rem;color:var(--light);margin-top:3px}
+  .section-title{font-family:'Playfair Display',serif;font-size:1rem;color:var(--deep);margin:18px 0 10px}
+  .section-header{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--mid);margin:16px 0 8px}
+  .client-row{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 15px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:border-color .2s}
+  .client-row:hover{border-color:var(--blush)}
+  .client-row .cr-name{font-weight:600;font-size:.88rem}
+  .client-row .cr-meta{font-size:.73rem;color:var(--light);margin-top:2px}
+  .client-row .cr-treats{font-size:.72rem;color:var(--light);margin-top:1px}
+  .client-row .cr-spend{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--rose);font-weight:700;flex-shrink:0;margin-left:10px}
+  .badge{display:inline-block;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:2px 7px;border-radius:100px;margin-left:5px}
+  .badge.overdue{background:#FEF0EC;color:var(--rose)}
+  .badge.new{background:var(--amber-light);color:var(--amber)}
+  .nudge-action-banner{background:var(--deep);border-radius:14px;padding:16px 18px;margin-bottom:10px;display:flex;align-items:flex-start;gap:14px;cursor:pointer;border:1px solid transparent;transition:border-color .2s}
+  .nudge-action-banner:hover{border-color:var(--blush)}
+  .nudge-icon{font-size:1.4rem;flex-shrink:0;margin-top:2px}
+  .nudge-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:4px}
+  .nudge-text{font-size:.85rem;color:var(--cream);line-height:1.4}
+  .nudge-sub{font-size:.75rem;color:rgba(250,247,242,.5);margin-top:3px}
+  .nudge-label.rose{color:var(--rose)}
+  .nudge-label.amber{color:var(--amber)}
+  .nudge-label.blush{color:var(--blush)}
+  .nudge-client-card{background:var(--cream);border-radius:12px;padding:14px 16px;margin-bottom:8px;cursor:pointer;border:1px solid var(--border);transition:border-color .2s}
+  .nudge-client-card:hover{border-color:var(--blush)}
+  .nudge-client-card .nc-name{font-weight:600;font-size:.9rem}
+  .nudge-client-card .nc-meta{font-size:.78rem;color:var(--light);margin-top:3px;line-height:1.5}
+  .search-wrap{position:relative;margin-bottom:14px}
+  .search-wrap input{width:100%;padding:12px 16px 12px 40px;border:1px solid var(--border);border-radius:12px;background:var(--card);font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--deep);outline:none}
+  .search-wrap input:focus{border-color:var(--blush)}
+  .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--light)}
+  .btn-add{width:100%;padding:14px;background:var(--deep);color:var(--cream);border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;margin-bottom:14px;transition:background .2s}
+  .btn-add:hover{background:var(--mid)}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(42,26,26,.5);z-index:200;align-items:flex-end;justify-content:center}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--warm-white);border-radius:24px 24px 0 0;padding:28px 20px 44px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto}
+  .modal h2{font-family:'Playfair Display',serif;font-size:1.25rem;margin-bottom:18px}
+  .form-group{margin-bottom:13px}
+  .form-group label{display:block;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mid);margin-bottom:5px}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--deep);background:white;outline:none}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--blush)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn-row{display:flex;gap:10px;margin-top:18px}
+  .btn-primary{flex:1;padding:13px;background:var(--deep);color:var(--cream);border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer}
+  .btn-secondary{flex:1;padding:13px;background:transparent;color:var(--mid);border:1px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;cursor:pointer}
+  .btn-danger{padding:13px 16px;background:#FEF0EC;color:var(--rose);border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer}
+  .appt-item{background:var(--cream);border-radius:10px;padding:11px 13px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center}
+  .appt-item .ai-date{font-weight:600;font-size:.84rem}
+  .appt-item .ai-treat{font-size:.76rem;color:var(--light);margin-top:2px}
+  .appt-item .ai-price{font-family:'Playfair Display',serif;font-size:1rem;color:var(--rose)}
+  .appt-delete{background:none;border:none;color:var(--light);cursor:pointer;font-size:.9rem;padding:4px 8px}
+  .message-box{background:var(--cream);border-radius:12px;padding:14px 16px;font-size:.85rem;color:var(--deep);line-height:1.6;border:1px dashed var(--blush);margin-bottom:10px;white-space:pre-wrap}
+  .copy-btn{width:100%;padding:12px;background:var(--deep);color:var(--cream);border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;margin-bottom:8px;transition:background .2s}
+  .copy-btn:hover{background:var(--mid)}
+  .copy-btn.copied{background:var(--green)}
+  .forecast-card{background:var(--green-light);border:1px solid #C4DCBF;border-radius:14px;padding:18px;margin-bottom:12px}
+  .forecast-card .fc-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--green);font-weight:700;margin-bottom:5px}
+  .forecast-card .fc-val{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--deep);margin-bottom:3px}
+  .forecast-card .fc-sub{font-size:.78rem;color:var(--mid);line-height:1.5}
+  .input-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .input-block label{display:block;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mid);margin-bottom:5px}
+  .input-block input{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--deep);background:white;outline:none}
+  .input-block input:focus{border-color:var(--blush)}
+  .target-note{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px;font-size:.82rem;color:var(--mid);line-height:1.6;margin-bottom:12px}
+  .target-note strong{color:var(--deep)}
+  .export-btn{width:100%;padding:13px;background:transparent;color:var(--mid);border:1px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;margin-top:6px}
+  .empty-state{text-align:center;padding:36px 20px;color:var(--light)}
+  .empty-state .es-icon{font-size:2.2rem;margin-bottom:10px}
+  .empty-state p{font-size:.83rem;line-height:1.6}
+  .all-clear{text-align:center;padding:10px 0 4px;font-size:.8rem;color:var(--light)}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div style="font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--blush);margin-bottom:2px">Your Clients</div>
+    <h1>Beauty Tracker</h1>
+  </div>
+  <span>Kaz Birtles Beauty</span>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showView('dashboard',this)">Dashboard</button>
+  <button class="tab" onclick="showView('nudges',this)">Nudges 🔔</button>
+  <button class="tab" onclick="showView('clients',this)">Clients</button>
+  <button class="tab" onclick="showView('forecast',this)">Forecast</button>
+</div>
+
+<div id="view-dashboard" class="view active">
+  <div class="freedom-card">
+    <div class="label">🎯 Freedom Target</div>
+    <div class="headline" id="fc-headline">Set your target →</div>
+    <div class="sub" id="fc-sub">Go to Forecast tab</div>
+    <div class="freedom-bar-wrap"><div class="freedom-bar" id="fc-bar" style="width:0%"></div></div>
+    <div class="freedom-note" id="fc-note"></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="s-label">Total Clients</div><div class="s-val" id="dash-clients">0</div><div class="s-sub">in your books</div></div>
+    <div class="stat-card"><div class="s-label">This Month</div><div class="s-val" id="dash-month">£0</div><div class="s-sub">revenue</div></div>
+    <div class="stat-card"><div class="s-label">Avg Per Visit</div><div class="s-val" id="dash-avg">£0</div><div class="s-sub">per appointment</div></div>
+    <div class="stat-card"><div class="s-label">All Time</div><div class="s-val" id="dash-total">£0</div><div class="s-sub">total earned</div></div>
+  </div>
+  <div id="dash-nudge-preview"></div>
+  <div class="section-title">Top Spenders 💫</div>
+  <div id="top-spenders"></div>
+</div>
+
+<div id="view-nudges" class="view">
+  <p style="font-size:.82rem;color:var(--mid);margin-bottom:14px;line-height:1.5">These are the clients who need a message from you right now. Tap any one to get a ready-to-send WhatsApp message — just personalise it before you hit send. 🖤</p>
+  <div class="section-header">👀 Overdue a Visit (6+ weeks)</div>
+  <div id="nudge-overdue"></div>
+  <div class="section-header">🌟 New Client Follow-Up (booked once, hasn't returned)</div>
+  <div id="nudge-newclient"></div>
+  <div class="section-header">💫 VIP Check-In (top spenders gone quiet)</div>
+  <div id="nudge-vip"></div>
+</div>
+
+<div id="view-clients" class="view">
+  <button class="btn-add" onclick="openAddClient()">+ Add New Client</button>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Search clients..." oninput="filterClients(this.value)">
+  </div>
+  <div id="client-list"></div>
+</div>
+
+<div id="view-forecast" class="view">
+  <div class="forecast-card">
+    <div class="fc-label">📊 Current Run Rate</div>
+    <div class="fc-val" id="fc-monthly">£0/mo</div>
+    <div class="fc-sub">Based on your last 3 months</div>
+  </div>
+  <p style="font-size:.82rem;color:var(--mid);margin-bottom:14px;line-height:1.5">Set your targets below — I'll tell you exactly what it'll take to walk out of that job. 🚪</p>
+  <div class="input-row">
+    <div class="input-block"><label>Day job salary (£/yr)</label><input type="number" id="salary-input" placeholder="e.g. 28000" oninput="calcFreedom()"></div>
+    <div class="input-block"><label>Monthly expenses (£)</label><input type="number" id="expenses-input" placeholder="e.g. 500" oninput="calcFreedom()"></div>
+  </div>
+  <div class="input-row">
+    <div class="input-block"><label>Avg appointment (£)</label><input type="number" id="avg-appt-input" placeholder="auto" oninput="calcFreedom()"></div>
+    <div class="input-block"><label>Slots per week</label><input type="number" id="slots-input" placeholder="e.g. 6" oninput="calcFreedom()" value="6"></div>
+  </div>
+  <div class="target-note" id="freedom-breakdown">Fill in your targets above to see your freedom number.</div>
+  <div class="forecast-card" id="clients-needed-card" style="display:none">
+    <div class="fc-label">👥 Regular Clients Needed</div>
+    <div class="fc-val" id="clients-needed-val">—</div>
+    <div class="fc-sub" id="clients-needed-sub"></div>
+  </div>
+  <button class="export-btn" onclick="exportCSV()">⬇ Export all data as CSV</button>
+</div>
+
+<!-- ADD CLIENT -->
+<div class="modal-overlay" id="modal-add-client">
+  <div class="modal">
+    <h2 id="modal-title">New Client</h2>
+    <div class="form-group"><label>Name *</label><input type="text" id="f-name" placeholder="e.g. Sarah Jones"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone</label><input type="tel" id="f-phone" placeholder="07..."></div>
+      <div class="form-group"><label>How they found you</label>
+        <select id="f-source"><option value="">Select...</option><option>Friend / referral</option><option>Facebook</option><option>Instagram</option><option>Local group</option><option>Walk-in</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Notes (treatments, preferences, sensitivities)</label><textarea id="f-notes" rows="2" placeholder="e.g. Loves lash lift, prefers natural brows, sensitive skin..."></textarea></div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="closeModal('modal-add-client')">Cancel</button>
+      <button class="btn-primary" onclick="saveClient()">Save Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT DETAIL -->
+<div class="modal-overlay" id="modal-client-detail">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+      <h2 id="detail-name">Client</h2>
+      <button class="btn-danger" onclick="deleteClient()">Delete</button>
+    </div>
+    <div id="detail-meta" style="font-size:.78rem;color:var(--light);margin-bottom:16px;line-height:1.5"></div>
+    <div class="stats-row" style="margin-bottom:16px">
+      <div class="stat-card"><div class="s-label">Total Spent</div><div class="s-val" id="detail-total">£0</div></div>
+      <div class="stat-card"><div class="s-label">Visits</div><div class="s-val" id="detail-visits">0</div></div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div class="section-header" style="margin-top:0">Add Appointment</div>
+      <div class="form-row" style="margin-bottom:8px">
+        <div class="form-group" style="margin:0"><input type="date" id="appt-date"></div>
+        <div class="form-group" style="margin:0"><input type="number" id="appt-price" placeholder="Amount (£)" step="0.01"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:8px"><input type="text" id="appt-treatment" placeholder="e.g. Lash lift + brow tint"></div>
+      <button class="btn-primary" style="width:100%;padding:11px" onclick="addAppointment()">+ Add Appointment</button>
+    </div>
+    <div class="section-header">Visit History</div>
+    <div id="appt-list"></div>
+    <button class="btn-secondary" style="width:100%;margin-top:12px" onclick="closeModal('modal-client-detail')">Close</button>
+  </div>
+</div>
+
+<!-- NUDGE MESSAGE -->
+<div class="modal-overlay" id="modal-nudge">
+  <div class="modal">
+    <h2 id="nudge-modal-title">Message</h2>
+    <div id="nudge-modal-meta" style="font-size:.78rem;color:var(--light);margin-bottom:16px"></div>
+    <div class="section-header" style="margin-top:0">Suggested WhatsApp Message</div>
+    <div class="message-box" id="nudge-message-box"></div>
+    <button class="copy-btn" id="copy-btn" onclick="copyMessage()">📋 Copy Message</button>
+    <div style="font-size:.75rem;color:var(--light);text-align:center;margin-bottom:16px;line-height:1.5">Personalise before sending — add her name, a specific treatment, anything that makes it feel like you wrote it just for her.</div>
+    <button class="btn-secondary" style="width:100%" onclick="closeModal('modal-nudge')">Close</button>
+  </div>
+</div>
+
+<script>
+let data={clients:[],settings:{}};
+let currentClientId=null;
+
+function load(){
+  try{const s=localStorage.getItem('kaz-beauty-v3');if(s)data=JSON.parse(s);
+  if(!data.clients||!data.clients.length){
+    const old=localStorage.getItem('kaz-beauty-tracker')||localStorage.getItem('kaz-beauty-tracker-v2');
+    if(old){data=JSON.parse(old);save();}
+  }}catch(e){}
+  if(data.settings){
+    if(data.settings.salary)document.getElementById('salary-input').value=data.settings.salary;
+    if(data.settings.expenses)document.getElementById('expenses-input').value=data.settings.expenses;
+    if(data.settings.slots)document.getElementById('slots-input').value=data.settings.slots;
+  }
+  renderAll();calcFreedom();
+}
+
+function save(){
+  data.settings={
+    salary:document.getElementById('salary-input')?.value||'',
+    expenses:document.getElementById('expenses-input')?.value||'',
+    slots:document.getElementById('slots-input')?.value||6
+  };
+  localStorage.setItem('kaz-beauty-v3',JSON.stringify(data));
+}
+
+function showView(v,tabEl){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  if(tabEl)tabEl.classList.add('active');
+  if(v==='nudges')renderNudges();
+  if(v==='clients')renderClientList();
+  if(v==='forecast')calcFreedom();
+  if(v==='dashboard')renderDashboard();
+}
+
+function openAddClient(){
+  currentClientId=null;
+  ['f-name','f-phone','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-source').value='';
+  document.getElementById('modal-title').textContent='New Client';
+  document.getElementById('modal-add-client').classList.add('open');
+}
+
+function saveClient(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){alert('Name is required');return;}
+  data.clients.push({
+    id:Date.now().toString(),name,
+    phone:document.getElementById('f-phone').value.trim(),
+    source:document.getElementById('f-source').value,
+    notes:document.getElementById('f-notes').value.trim(),
+    appointments:[],createdAt:new Date().toISOString()
+  });
+  save();closeModal('modal-add-client');renderAll();
+}
+
+function deleteClient(){
+  if(!confirm('Delete this client and all their history?'))return;
+  data.clients=data.clients.filter(c=>c.id!==currentClientId);
+  save();closeModal('modal-client-detail');renderAll();
+}
+
+function openClientDetail(id){
+  currentClientId=id;
+  const c=data.clients.find(x=>x.id===id);
+  document.getElementById('detail-name').textContent=c.name;
+  document.getElementById('detail-meta').textContent=[c.phone,c.source?'via '+c.source:'',c.notes].filter(Boolean).join(' · ');
+  refreshDetailStats(c);
+  document.getElementById('appt-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('appt-price').value='';
+  document.getElementById('appt-treatment').value='';
+  renderApptList(c);
+  document.getElementById('modal-client-detail').classList.add('open');
+}
+
+function refreshDetailStats(c){
+  const total=c.appointments.reduce((s,a)=>s+parseFloat(a.price||0),0);
+  document.getElementById('detail-total').textContent='£'+total.toFixed(0);
+  document.getElementById('detail-visits').textContent=c.appointments.length;
+}
+
+function renderApptList(c){
+  const el=document.getElementById('appt-list');
+  if(!c.appointments.length){el.innerHTML='<div style="text-align:center;padding:18px;color:var(--light);font-size:.82rem">No appointments yet</div>';return;}
+  const sorted=[...c.appointments].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  el.innerHTML=sorted.map(a=>`
+    <div class="appt-item">
+      <div><div class="ai-date">${formatDate(a.date)}</div><div class="ai-treat">${a.treatment||'Treatment'}</div></div>
+      <div style="display:flex;align-items:center;gap:4px">
+        <div class="ai-price">£${parseFloat(a.price||0).toFixed(0)}</div>
+        <button class="appt-delete" onclick="deleteAppt('${a.id}')">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function addAppointment(){
+  const date=document.getElementById('appt-date').value;
+  const price=document.getElementById('appt-price').value;
+  const treatment=document.getElementById('appt-treatment').value.trim();
+  if(!date||!price){alert('Date and amount are required');return;}
+  const c=data.clients.find(x=>x.id===currentClientId);
+  c.appointments.push({id:Date.now().toString(),date,price:parseFloat(price),treatment});
+  save();refreshDetailStats(c);
+  document.getElementById('appt-price').value='';
+  document.getElementById('appt-treatment').value='';
+  renderApptList(c);renderDashboard();
+}
+
+function deleteAppt(apptId){
+  const c=data.clients.find(x=>x.id===currentClientId);
+  c.appointments=c.appointments.filter(a=>a.id!==apptId);
+  save();refreshDetailStats(c);renderApptList(c);renderDashboard();
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function filterClients(q){renderClientList(q);}
+
+function renderClientList(filter=''){
+  const el=document.getElementById('client-list');
+  let clients=[...data.clients].sort((a,b)=>
+    b.appointments.reduce((s,x)=>s+x.price,0)-a.appointments.reduce((s,x)=>s+x.price,0)
+  );
+  if(filter)clients=clients.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase()));
+  if(!clients.length){el.innerHTML=`<div class="empty-state"><div class="es-icon">✨</div><p>No clients yet — add your first one above!</p></div>`;return;}
+  el.innerHTML=clients.map(c=>{
+    const total=c.appointments.reduce((s,a)=>s+parseFloat(a.price||0),0);
+    const la=lastApptDate(c);
+    const isOverdue=la&&daysSince(la)>42;
+    const isNew=c.appointments.length===1&&daysSince(new Date(c.appointments[0].date))>21;
+    const treats=[...new Set(c.appointments.map(a=>a.treatment).filter(Boolean))].slice(0,2).join(', ');
+    return `<div class="client-row" onclick="openClientDetail('${c.id}')">
+      <div>
+        <div class="cr-name">${c.name}${isOverdue?'<span class="badge overdue">Overdue</span>':''}${isNew?'<span class="badge new">Follow up</span>':''}</div>
+        <div class="cr-meta">${c.appointments.length} visit${c.appointments.length!==1?'s':''} · ${la?'Last: '+formatDate(la):'No appointments'}</div>
+        ${treats?`<div class="cr-treats">${treats}</div>`:''}
+      </div>
+      <div class="cr-spend">£${total.toFixed(0)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── NUDGES ──
+function buildMessage(client,type){
+  const first=client.name.split(' ')[0];
+  const appts=client.appointments.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const lastTreat=appts.length?appts[0].treatment:'';
+  const treatLine=lastTreat?`You're usually due a ${lastTreat} around now — `:``; 
+  const msgs={
+    overdue:`Hey ${first}! 👋 It's been a little while and I just wanted to check in — are you due a treat?\n\n${treatLine}I've got some lovely spaces coming up and I'd really love to see you again. Just message me back and we'll get you booked in! 🖤`,
+    newclient:`Hey ${first}! 🌟 Just wanted to say it was so lovely meeting you — I really hope you loved your treatment!\n\nI'd love to see you again and I've got some great availability coming up. Just drop me a message and I'll get you sorted. 🖤`,
+    vip:`Hey ${first}! 💫 I was just thinking about you — I hope you're doing well!\n\nIt's been a little while and I wanted to make sure you're treating yourself. I've got some lovely availability at the moment — fancy booking in? You know I'll look after you! 🖤`
+  };
+  return msgs[type];
+}
+
+function renderNudges(){
+  const overdue=data.clients.filter(c=>c.appointments.length&&daysSince(lastApptDate(c))>42)
+    .sort((a,b)=>daysSince(lastApptDate(b))-daysSince(lastApptDate(a)));
+
+  const newClients=data.clients.filter(c=>
+    c.appointments.length===1&&daysSince(new Date(c.appointments[0].date))>21
+  );
+
+  const allSpends=data.clients.map(c=>({c,s:c.appointments.reduce((t,a)=>t+parseFloat(a.price||0),0)}));
+  const sorted=allSpends.filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  const topN=Math.max(1,Math.ceil(sorted.length*0.35));
+  const vipIds=new Set(sorted.slice(0,topN).map(x=>x.c.id));
+  const overdueIds=new Set(overdue.map(c=>c.id));
+  const vip=data.clients.filter(c=>
+    vipIds.has(c.id)&&!overdueIds.has(c.id)&&
+    c.appointments.length>=2&&lastApptDate(c)&&daysSince(lastApptDate(c))>28
+  );
+
+  const renderList=(clients,type,containerId)=>{
+    const el=document.getElementById(containerId);
+    if(!clients.length){el.innerHTML=`<div class="all-clear">All clear here ✓</div>`;return;}
+    el.innerHTML=clients.map(c=>{
+      const la=lastApptDate(c);
+      const spend=c.appointments.reduce((s,a)=>s+parseFloat(a.price||0),0);
+      const days=la?daysSince(la):'?';
+      const meta={
+        overdue:`Last visit ${days} days ago · £${spend.toFixed(0)} total spend`,
+        newclient:`Booked ${days} days ago — hasn't rebooked yet`,
+        vip:`£${spend.toFixed(0)} lifetime value · last seen ${days} days ago`
+      }[type];
+      return `<div class="nudge-client-card" onclick="openNudgeModal('${c.id}','${type}')">
+        <div class="nc-name">${c.name}</div>
+        <div class="nc-meta">${meta}<br><span style="color:var(--rose);font-weight:600">Tap to get a WhatsApp message →</span></div>
+      </div>`;
+    }).join('');
+  };
+
+  renderList(overdue,'overdue','nudge-overdue');
+  renderList(newClients,'newclient','nudge-newclient');
+  renderList(vip,'vip','nudge-vip');
+}
+
+function openNudgeModal(clientId,type){
+  const c=data.clients.find(x=>x.id===clientId);
+  const titles={overdue:'👀 Overdue Nudge',newclient:'🌟 New Client Follow-Up',vip:'💫 VIP Check-In'};
+  document.getElementById('nudge-modal-title').textContent=titles[type];
+  document.getElementById('nudge-modal-meta').textContent=c.name+(c.phone?' · '+c.phone:'');
+  document.getElementById('nudge-message-box').textContent=buildMessage(c,type);
+  const btn=document.getElementById('copy-btn');
+  btn.textContent='📋 Copy Message';btn.classList.remove('copied');
+  document.getElementById('modal-nudge').classList.add('open');
+}
+
+function copyMessage(){
+  const text=document.getElementById('nudge-message-box').textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.getElementById('copy-btn');
+    btn.textContent='✅ Copied!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='📋 Copy Message';btn.classList.remove('copied');},2500);
+  });
+}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const clients=data.clients;
+  document.getElementById('dash-clients').textContent=clients.length;
+  const monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
+  let monthTotal=0,allTotal=0,allAppts=0;
+  clients.forEach(c=>c.appointments.forEach(a=>{
+    const v=parseFloat(a.price||0);allTotal+=v;allAppts++;
+    if(new Date(a.date)>=monthStart)monthTotal+=v;
+  }));
+  document.getElementById('dash-month').textContent='£'+monthTotal.toFixed(0);
+  document.getElementById('dash-total').textContent='£'+allTotal.toFixed(0);
+  document.getElementById('dash-avg').textContent=allAppts?'£'+(allTotal/allAppts).toFixed(0):'£0';
+  updateFreedomCard(monthTotal);
+
+  const overdue=clients.filter(c=>c.appointments.length&&daysSince(lastApptDate(c))>42);
+  const newFollow=clients.filter(c=>c.appointments.length===1&&daysSince(new Date(c.appointments[0].date))>21);
+  const total_nudges=overdue.length+newFollow.length;
+  const prevEl=document.getElementById('dash-nudge-preview');
+  if(total_nudges>0){
+    prevEl.innerHTML=`<div class="nudge-action-banner" onclick="document.querySelectorAll('.tab')[1].click()">
+      <div class="nudge-icon">🔔</div>
+      <div>
+        <div class="nudge-label rose">Action needed</div>
+        <div class="nudge-text">${total_nudges} client${total_nudges!==1?'s':''} need${total_nudges===1?'s':''} a message from you</div>
+        <div class="nudge-sub">Tap to see who and get ready-to-send messages →</div>
+      </div>
+    </div>`;
+  }else{
+    prevEl.innerHTML=`<div class="all-clear" style="margin-bottom:10px">All clients up to date ✓</div>`;
+  }
+
+  const topSorted=[...clients].sort((a,b)=>
+    b.appointments.reduce((s,x)=>s+x.price,0)-a.appointments.reduce((s,x)=>s+x.price,0)
+  ).filter(c=>c.appointments.length>0).slice(0,5);
+  const tsEl=document.getElementById('top-spenders');
+  if(!topSorted.length){
+    tsEl.innerHTML=`<div class="empty-state"><div class="es-icon">💫</div><p>Add clients and appointments to see your top spenders here.</p></div>`;
+  }else{
+    tsEl.innerHTML=topSorted.map(c=>{
+      const total=c.appointments.reduce((s,a)=>s+parseFloat(a.price||0),0);
+      return `<div class="client-row" onclick="openClientDetail('${c.id}')">
+        <div><div class="cr-name">${c.name}</div><div class="cr-meta">${c.appointments.length} visit${c.appointments.length!==1?'s':''}</div></div>
+        <div class="cr-spend">£${total.toFixed(0)}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function updateFreedomCard(monthTotal){
+  const salary=parseFloat(document.getElementById('salary-input')?.value||0);
+  const target=salary?salary/12:0;
+  const pct=target?Math.min(100,(monthTotal/target)*100):0;
+  document.getElementById('fc-bar').style.width=pct+'%';
+  if(!target){
+    document.getElementById('fc-headline').textContent='Set your freedom target →';
+    document.getElementById('fc-sub').textContent='Go to the Forecast tab';
+    document.getElementById('fc-note').textContent='';
+  }else{
+    const left=Math.max(0,target-monthTotal);
+    document.getElementById('fc-headline').textContent='£'+monthTotal.toFixed(0)+' / £'+target.toFixed(0);
+    document.getElementById('fc-sub').textContent='This month vs your freedom target';
+    document.getElementById('fc-note').textContent=left>0?`£${left.toFixed(0)} to go this month`:'🎉 You hit your target this month!';
+  }
+}
+
+// ── FORECAST ──
+function calcMonthlyRunRate(){
+  const ago=new Date();ago.setMonth(ago.getMonth()-3);
+  let t=0;data.clients.forEach(c=>c.appointments.forEach(a=>{if(new Date(a.date)>=ago)t+=parseFloat(a.price||0);}));
+  return t/3;
+}
+function calcAvgAppt(){
+  let all=[];data.clients.forEach(c=>c.appointments.forEach(a=>all.push(parseFloat(a.price||0))));
+  return all.length?all.reduce((s,v)=>s+v,0)/all.length:null;
+}
+function calcFreedom(){
+  save();
+  const salary=parseFloat(document.getElementById('salary-input').value)||0;
+  const expenses=parseFloat(document.getElementById('expenses-input').value)||0;
+  const slots=parseFloat(document.getElementById('slots-input').value)||6;
+  const avgOverride=parseFloat(document.getElementById('avg-appt-input').value)||0;
+  const avgAppt=avgOverride||calcAvgAppt()||45;
+  const runRate=calcMonthlyRunRate();
+  document.getElementById('fc-monthly').textContent='£'+runRate.toFixed(0)+'/mo';
+  updateFreedomCard(runRate);
+  if(!salary&&!expenses){document.getElementById('freedom-breakdown').innerHTML='Enter your salary and expenses above to see your freedom number.';document.getElementById('clients-needed-card').style.display='none';return;}
+  const monthlyTarget=(salary?salary/12*0.8:0)+expenses;
+  const revenuePerMonth=slots*avgAppt*4.33;
+  const regularClientsNeeded=Math.ceil(monthlyTarget/(avgAppt*0.72));
+  let bd=`<strong>Your freedom number:</strong> £${monthlyTarget.toFixed(0)}/month<br>At ${slots} slots/week × £${avgAppt.toFixed(0)} avg = <strong>£${revenuePerMonth.toFixed(0)}/month</strong> at full capacity.<br><br>`;
+  if(revenuePerMonth>=monthlyTarget){bd+=`✅ <strong>Your setup can cover your freedom number at full capacity.</strong> Focus is on filling those slots.`;}
+  else{bd+=`You'd need an extra <strong>£${(monthlyTarget-revenuePerMonth).toFixed(0)}/month</strong> — consider more days or higher-value treatments.`;}
+  document.getElementById('freedom-breakdown').innerHTML=bd;
+  document.getElementById('clients-needed-card').style.display='block';
+  document.getElementById('clients-needed-val').textContent=regularClientsNeeded+' regular clients';
+  document.getElementById('clients-needed-sub').innerHTML=`Visiting roughly every 6 weeks at £${avgAppt.toFixed(0)} avg. You currently have <strong>${data.clients.length}</strong>.`;
+}
+
+// ── EXPORT ──
+function exportCSV(){
+  let rows=[['Client Name','Phone','Source','Notes','Date','Treatment','Amount']];
+  data.clients.forEach(c=>{
+    if(!c.appointments.length){rows.push([c.name,c.phone||'',c.source||'',c.notes||'','','','']);}
+    else c.appointments.forEach(a=>rows.push([c.name,c.phone||'',c.source||'',c.notes||'',a.date,a.treatment||'',a.price||'']));
+  });
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='kaz-beauty-clients.csv';a.click();
+}
+
+// ── UTILS ──
+function formatDate(d){return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function daysSince(d){return Math.floor((new Date()-new Date(d))/86400000);}
+function lastApptDate(c){if(!c.appointments.length)return null;return new Date(Math.max(...c.appointments.map(a=>new Date(a.date))));}
+function renderAll(){renderDashboard();renderClientList();}
+
+document.querySelectorAll('.modal-overlay').forEach(el=>{
+  el.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+
+// Tab click handler for nudge banner
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.tab').forEach((tab,i)=>{
+    tab.addEventListener('click',function(){
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+});
+
+load();
+</script>
+</body>
+</html>
